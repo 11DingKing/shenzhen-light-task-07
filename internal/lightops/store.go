@@ -141,9 +141,16 @@ func (s *Store) savePlanLocked(plan RectificationPlan) error {
 		s.failPlan = false
 		return fmt.Errorf("%w: save rectification plan", ErrStorage)
 	}
-	s.plans[plan.ID] = clonePlan(plan)
+	s.plans[plan.ID] = plan
 	return nil
 }
 
 func (s *Store) FailNextEvent() { s.mu.Lock(); s.failEvent = true; s.mu.Unlock() }
 func (s *Store) FailNextPlan()  { s.mu.Lock(); s.failPlan = true; s.mu.Unlock() }
+
+func retainPlanSteps(steps []string) []string {
+	if len(steps) == 0 {
+		return nil
+	}
+	return steps
+}

@@ -75,7 +75,7 @@ func (s *Service) PublishPlan(ctx context.Context, plan RectificationPlan, key s
 	if prior, ok := s.store.idempotency[actionKey(plan.DistrictID, "plan", key)]; ok {
 		return clonePlan(s.store.plans[prior.EntityID]), nil
 	}
-	plan.Status, plan.Version, plan.Steps = "submitted", 1, slices.Clone(plan.Steps)
+	plan.Status, plan.Version, plan.Steps = "submitted", 1, retainPlanSteps(plan.Steps)
 	if err := s.store.savePlanLocked(plan); err != nil {
 		return RectificationPlan{}, err
 	}
